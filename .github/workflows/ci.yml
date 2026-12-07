@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make gcc-arm-none-eabi binutils-arm-none-eabi qemu-system-arm
+
+      - name: Install tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install qemu arm-none-eabi-gcc arm-none-eabi-binutils
+
+      - name: Tool versions
+        run: |
+          make --version | head -1
+          arm-none-eabi-gcc --version | head -1
+          qemu-system-arm --version | head -1
+
+      - name: Build & test (mps2-an386)
+        run: make BOARD=mps2-an386 test

@@ -1,0 +1,18 @@
+# miniOS GDB 設定（make gdb 會載入）
+set pagination off
+set confirm off
+target remote localhost:1234
+
+# 停在 Reset_Handler，從開機第一步開始單步
+break Reset_Handler
+break kernel_main
+
+# 每次停下來時顯示目前的指令
+display/i $pc
+
+echo \n[miniOS] 已連線。常用指令：\n
+echo   c          繼續執行\n
+echo   si / ni    單步（組語）\n
+echo   s / n      單步（C）\n
+echo   info reg   看暫存器（觀察 sp、pc、xpsr）\n
+echo   x/16wx 0   看 0x0 開始的向量表\n\n
